@@ -8,13 +8,13 @@
 </a>
 
 <details>
-<summary>捡到一只漂流瓶 🫧</summary>
+<summary><picture><img src="icons/message-bottle.svg" width="20" height="20" alt=""></picture> 捡到一只漂流瓶</summary>
 
 > 如果你收到这封信，说明海流比我的网络稳定。  
 > —— 码头三号工位
 
 <details>
-<summary>💾 瓶底还有一张软盘</summary>
+<summary><picture><img src="icons/disk.svg" width="20" height="20" alt=""></picture> 瓶底还有一张软盘</summary>
 
 ```text
 $ mount /dev/fish0 /mnt/lunch
