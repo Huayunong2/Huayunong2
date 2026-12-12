@@ -1,16 +1,16 @@
-## Hi there 👋
+![H-02 企鹅牌计算机。机身由南极散热，靠咖啡供电。快速启动分三步：待机、注入咖啡、高性能待机。](h02.png)
 
-<!--
-**Huayunong2/Huayunong2** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+<details>
+<summary>💾　读取随附软盘　FISH.SYS</summary>
 
-Here are some ideas to get you started:
+```text
+A:\> FISH.SYS
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+00:00:01   检测到一条鱼
+00:00:02   正在挂载 /dev/fish0
+00:00:03   设备已被企鹅吃掉
+
+按任意键假装无事发生。
+```
+
+</details>
