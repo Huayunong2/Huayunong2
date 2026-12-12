@@ -1,0 +1,41 @@
+name: Harbour tide
+on:
+  push:
+    branches: [main]
+    paths: ['harbour.py', '.github/workflows/tide.yml']
+  workflow_dispatch:
+  schedule:
+    # UTC. Hong Kong local time 02, 06, 09, 12, 14, 16, 18, 21 and 23.
+    - cron: '7 1,4,6,8,10,13,15,18,22 * * *'
+
+permissions:
+  contents: write
+concurrency:
+  group: harbour-tide
+  cancel-in-progress: false
+
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: github.repository == 'Huayunong2/Huayunong2' && github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Read public data and draw both themes
+        run: python3 harbour.py
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: tide
+          path: published
+      - name: Publish changed artwork only
+        working-directory: published
+        run: |
+          cp ../tide/day.svg ../tide/night.svg .
+          git add -- day.svg night.svg
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh harbour scene"
+          git push origin HEAD:tide
