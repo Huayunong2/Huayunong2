@@ -1,7 +1,9 @@
-"""Hong Kong harbour, in pixels. Python 3.10+, standard library only."""
+"""A pixel harbour on Beijing time. Python 3.10+, standard library only."""
 import re
 import random
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
+from shutil import copyfile
 from html import escape
 from pathlib import Path
 from urllib.request import Request, urlopen
@@ -10,9 +12,9 @@ import json
 import os
 
 PENGUIN = 'Huayunong2'
-HKT = timezone(timedelta(hours=8))
+BEIJING = ZoneInfo('Asia/Shanghai')
 API = ('https://api.open-meteo.com/v1/forecast?latitude=22.30&longitude=114.17'
-       '&current=weather_code&timezone=Asia%2FHong_Kong')
+       '&current=weather_code&timezone=Asia%2FShanghai')
 ROOT = Path(os.environ.get('TIDE_DIR', 'tide'))
 
 # Public GitHub calendar only. Never count stars or private repository contents.
@@ -145,7 +147,12 @@ CLOUD = '....wwww.... ...wwwwww... .wwwwwwwwww. wwwwwwwwwwww .hhhhhhhhhh.'
 MOON = '...www.. ..ww.... .www.... .www.... .wwww..w ..wwwww. ...www..'
 
 
-def render(now, stats, code, night):
+def after_dark(now):
+    return not 6 <= now.astimezone(BEIJING).hour < 18
+
+
+def render(now, stats, code, dark_theme):
+    night = after_dark(now)
     fish, growth, idle = stats
     hour = now.hour
     weather_text, sky = weather(code)
@@ -156,11 +163,12 @@ def render(now, stats, code, night):
         state = '正在给圣诞树接电'
     if now.strftime('%Y-%m-%d') in ('2027-02-06','2028-01-26','2029-02-13','2030-02-03'):
         state = '挂好灯笼，等开饭'
-    ink,muted,accent = ('e6edf3','a4bbd3','69e1cb') if night else ('1e3448','49657e','087c78')
+    ink,muted,accent = ('e6edf3','a4bbd3','69e1cb') if dark_theme else ('1e3448','49657e','087c78')
     pal = dict(d='192e48',w='fff5d7',a='c25838',o='ff9247',y='ffd072',g='206456',l='41bd81',h='9de5ae')
-    title = f'HYN_03 · {state} · 维港{weather_text} · 近30天 {fish} 次贡献，活跃 {growth} 天'
+    title = f'HYN_03 · {state} · {weather_text} · 鱼获 {fish} 条，出海 {growth} 天'
     art = [f'<svg xmlns="http://www.w3.org/2000/svg" width="900" height="170" viewBox="0 0 900 170" role="img"><title>{title}</title>']
     add = art.append
+    add('<metadata>Weather icons derived from Open-Meteo (https://open-meteo.com/), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).</metadata>')
     def word(x,y,s,k,size=18,bold=400):
         add(f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{bold}" fill="#{k}">{escape(str(s))}</text>')
     def place(x,y,pixels,colors,scale=2):
@@ -184,10 +192,10 @@ def render(now, stats, code, night):
                 add(f'<path stroke="#65b8ef" stroke-width="2" d="M{614+j*7} 24l-2 5"><animateTransform attributeName="transform" type="translate" values="0 0;-2 5" dur=".85s" begin="-{j*.21}s" repeatCount="indefinite"/></path>')
             if sky=='fog':
                 add(f'<path stroke="#8bacc8" stroke-width="1.5" d="M613 {26+3*j}h18"/>')
-    word(644,31,'维港 · '+weather_text,muted,17)
+    word(644,31,weather_text,muted,17)
     place(763,15,FISH,pal)
     word(802,31,'×'+str(fish),ink,19,700)
-    word(611,66,f'近 30 天 · 出海 {growth} 天',muted,16)
+    word(611,66,f'出海 {growth} 天',muted,16)
     place(861,49,POT,pal)
     for j in range(min(4,1+growth//4)):
         place(861-(j%2)*2,36-j*8,' '.join(PLANT),pal)
@@ -262,7 +270,7 @@ def render(now, stats, code, night):
 
 
 def main():
-    now=datetime.now(HKT)
+    now=datetime.now(BEIJING)
     ROOT.mkdir(parents=True,exist_ok=True)
     stats=calendar(get('https://github.com/users/'+PENGUIN+'/contributions'),now.date())
     try:
@@ -270,8 +278,10 @@ def main():
     except (OSError,ValueError,KeyError,TypeError):
         code=None
     print('Harbour:',now.isoformat(),weather(code),stats)
-    for night,label in enumerate(('day','night')):
-        svg=render(now,stats,code,night)
+    scene = 'penguin-night.gif' if after_dark(now) else 'penguin-day.gif'
+    copyfile(Path(__file__).with_name(scene), ROOT / 'pier.gif')
+    for dark_theme,label in enumerate(('day','night')):
+        svg=render(now,stats,code,dark_theme)
         (ROOT/(label+'.svg')).write_text(svg,encoding='utf-8')
 
 
